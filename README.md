@@ -4,6 +4,18 @@ Ship Shopify work with more confidence. Shopify DevKit gives Claude Code practic
 
 It does not connect to your store, deploy code, or read secrets on its own. It helps you plan, scaffold, inspect, and verify work locally, keeping the final decision with you.
 
+## Install
+
+Start Claude Code in any project and run:
+
+```text
+/plugin marketplace add mohitkale/shopify-devkit
+/plugin install shopify-devkit@shopify-devkit-marketplace
+/reload-plugins
+```
+
+This is a **Claude Code plugin** for macOS and Windows. To try it for one session without installing, see [Load from a GitHub ZIP](#load-from-a-github-zip).
+
 ![Docker validation snapshot](docs/assets/docker-validation.svg)
 
 ## Where it helps
@@ -36,9 +48,9 @@ flowchart LR
 
 The plugin also detects a Shopify app or theme when a Claude Code session starts and suggests the most relevant command. After a Shopify build, deploy, or theme push command, it adds a short next-step reminder. These hooks run locally and are silent outside a Shopify project.
 
-## Install from a GitHub ZIP
+## Load from a GitHub ZIP
 
-This is a **Claude Code plugin**. It works on macOS and Windows wherever the Claude Code CLI is installed. A GitHub ZIP can be loaded directly for a session; no unzip step is needed.
+A GitHub ZIP can be loaded directly for a session; no unzip step is needed.
 
 1. On the repository’s **Releases** page, download the `shopify-devkit-1.0.2.zip` asset. If you use GitHub’s **Code → Download ZIP** instead, use the downloaded archive name in the commands below.
 2. Open Terminal on macOS or PowerShell on Windows.
@@ -62,7 +74,7 @@ For a local checkout instead of a ZIP:
 claude --plugin-dir /path/to/shopify-devkit
 ```
 
-`--plugin-dir` loads the plugin for that Claude Code session. For repeatable team installation, publish it through a Claude Code marketplace and use `/plugin install shopify-devkit`. The Claude web and desktop chat apps do not use the Claude Code `--plugin-dir` installation flow; this repository is not an MCP server or a standalone Shopify app.
+`--plugin-dir` loads the plugin for that Claude Code session. For an install that stays available and receives updates, use the marketplace commands in [Install](#install). The Claude web and desktop chat apps do not use the Claude Code `--plugin-dir` installation flow; this repository is not an MCP server or a standalone Shopify app.
 
 ## A useful first session
 
