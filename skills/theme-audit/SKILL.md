@@ -71,15 +71,16 @@ Also audit `{{ block.settings.<key> }}` and `{{ section.settings.<key> }}`. For 
 1. Read the sibling `{% schema %}` block in the same file.
 2. Find the settings entry whose `id` equals `<key>`.
 3. If its `type` is `text` or `textarea` and the output has no escape filter, flag it.
-4. If its `type` is `richtext`, `inline_richtext`, or `html`, skip it. Shopify sanitizes rich text.
+4. If its `type` is `richtext` or `inline_richtext`, skip it. Shopify limits these to basic formatting tags.
+5. If its `type` is `html` or `liquid`, do not flag it as unescaped, because escaping would break it. These settings [accept almost any markup](https://shopify.dev/docs/storefronts/themes/architecture/settings/input-settings#html) from store staff, so note that it is trusted input.
 
 ## Check 4: oversized image uploads
 
-Look for image filters called without a width or with a width over 3000. Shopify serves up to 5760 pixels, but most storefronts only need 2000.
+Look for image filters called without a size or with a width over 3000. `image_url` [needs a `width` or a `height`](https://shopify.dev/docs/api/liquid/filters/image_url) and returns an error without one. Shopify serves up to 5760 pixels, but most storefronts only need 2000.
 
 Patterns (run with Grep, glob `**/*.liquid`):
 
-- `\|\s*image_url\b`  find every `image_url` call; then filter matches where the same filter chain does not contain `width:` at all.
+- `\|\s*image_url\b`  find every `image_url` call; then filter matches where the same filter chain contains neither `width:` nor `height:`.
 - `\|\s*image_url:\s*width:\s*([3-9][0-9]{3}|[0-9]{5,})`  matches widths of 3000 or larger.
 - `\|\s*img_url:\s*['"]master['"]`  matches the legacy `img_url: 'master'` call that downloads the original full-resolution upload.
 
@@ -87,9 +88,9 @@ Recommend `image_url: width: 2000` as the default upper bound and `widths: '375,
 
 ## Check 5: excessive section count on a single template
 
-Open each JSON template in `templates/`. Parse it as JSON. Count keys in `sections`. Shopify soft-caps at 25 sections per page because each section adds a Liquid render pass.
+Open each JSON template in `templates/`. Parse it as JSON. Count keys in `sections`. A JSON template can render [at most 25 sections, with up to 50 blocks each](https://shopify.dev/docs/storefronts/themes/architecture/templates/json-templates).
 
-For each template where `sections` has more than 25 keys, flag the template with the count and the section handles.
+For each template where `sections` has 25 or more keys, or a section has 50 or more blocks, flag the template with the count and the section handles.
 
 ## Check 6: missing accessibility attributes on forms
 
@@ -158,4 +159,4 @@ Severity scale: `critical` (XSS), `high` (render-blocking, XSS elsewhere), `medi
 - Do not modify any theme file. The audit is read-only.
 - Do not print the contents of `config/settings_data.json`. It may contain shop-specific data.
 - Do not treat every hardcoded asset path as a finding if the theme uses `{{ 'filename.css' | asset_url }}` elsewhere with the same filename. Report only the unfiltered paths.
-- Do not mark `article.content`, `page.content`, or richtext settings as XSS risks. Shopify sanitizes these server-side.
+- Do not mark `product.description`, `article.content`, `page.content`, or richtext settings as missing `escape`. They hold HTML that store staff wrote, and escaping would show the tags as text.

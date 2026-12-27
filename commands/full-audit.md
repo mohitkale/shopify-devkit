@@ -36,9 +36,10 @@ Same as `/shopify-devkit:theme-audit ./`. Report render-blocking Liquid, missing
 
 For each `extensions/<handle>/`:
 
-- Confirm `shopify.extension.toml` has a pinned `api_version` (not `"latest"`).
-- For function extensions, read `src/run.graphql` (if present) and check input query size (each extra field costs bytes toward the 128 KB limit). Reference `reference/function-api-limits.md` if needed.
-- For checkout UI extensions, confirm `extension.toml` targets are pinned.
+- Confirm `shopify.extension.toml` has a pinned `api_version` (not `"latest"`) that Shopify [still supports](https://shopify.dev/docs/api/usage/versioning).
+- Flag deprecated targets such as `purchase.product-discount.run`, and checkout extensions that import `@shopify/ui-extensions-react`.
+- For function extensions, read the file named by `input_query` and check that every field is used. The query may be at most 3000 bytes, with a cost of at most 30. Reference `reference/function-api-limits.md` if needed.
+- For checkout UI extensions, confirm that each target in `shopify.extension.toml` is in the [current target list](https://shopify.dev/docs/api/checkout-ui-extensions/latest/targets).
 
 ## Output format
 
@@ -52,8 +53,8 @@ Detected in <cwd>:
 
 Environment
 -----------
-Shopify CLI:      3.63.1
-Node:             20.14.0
+Shopify CLI:      5.2.9
+Node:             22.14.0
 Rust + wasm32-unknown-unknown: installed
 
 Theme audit
@@ -61,24 +62,24 @@ Theme audit
 Findings (5):
 - sections/header.liquid: inline <script> without defer (blocks render)
 - snippets/image.liquid: missing asset_url filter on 3 image references (line 12, 28, 45)
-- sections/product-gallery.liquid: 8 sections rendered per page (Shopify recommends under 25)
-- templates/product.liquid: unescaped {{ product.description }} (should be {{ product.description | escape }})
+- templates/product.json: 27 sections (the limit is 25)
+- sections/order-note.liquid: unescaped {{ cart.note }} (should be {{ cart.note | escape }})
 - Form in sections/contact.liquid: missing aria-label on input[name=email]
 
 App and extensions audit
 ========================
 volume-discount:
-- api_version = "2026-07" (pinned, ok)
-- input query fetches 6 fields (well under 128 KB limit, ok)
+- api_version = "2026-10" (pinned, ok)
+- input query fetches 6 fields (all used, ok)
 
 upsell-banner:
 - api_version = "latest" (FAIL: must be pinned)
-- targets include "purchase.checkout.block.render" (pinned, ok)
+- targets include "purchase.checkout.block.render" (current, ok)
 
 Suggested next steps
 --------------------
-1. Fix api_version in extensions/upsell-banner/shopify.extension.toml (change "latest" to the app's current pinned API version, for example "2026-07").
-2. Escape {{ product.description }} in templates/product.liquid.
+1. Fix api_version in extensions/upsell-banner/shopify.extension.toml (change "latest" to the app's current pinned API version, for example "2026-10").
+2. Escape {{ cart.note }} in sections/order-note.liquid.
 3. Add `defer` to the script tag in sections/header.liquid.
 
 Reference

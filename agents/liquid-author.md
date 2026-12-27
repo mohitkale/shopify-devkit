@@ -33,7 +33,7 @@ When you finish a task, produce three parts:
 
 1. **What I wrote**: list the files and a one-sentence summary of each.
 2. **Schema decisions**: one or two sentences on non-obvious choices (for example, why a particular field is `richtext` instead of `textarea`).
-3. **Verification steps**: the exact commands the user can run (for example, `shopify theme check .` and `shopify theme dev`).
+3. **Verification steps**: the exact commands the user can run (for example, `shopify theme check` and `shopify theme dev`).
 
 ## Do not
 

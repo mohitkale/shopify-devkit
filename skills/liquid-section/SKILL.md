@@ -23,9 +23,9 @@ Create a Liquid section file under `sections/` that includes HTML, a `{% schema 
 
 ## Schema rules the section must follow
 
-1. The `name` field is the display name in the editor. Capitalize normally.
+1. The `name` field is the display name in the editor. Capitalize normally, and [keep it to 25 characters](https://shopify.dev/docs/storefronts/themes/architecture/sections/section-schema#name).
 2. Settings must include `type`, `id`, and `label`. Use `default` values where sensible.
-3. For blocks, set `max_blocks` to a realistic limit (for example 3 for a hero, 12 for a product list).
+3. For blocks, set `max_blocks` to a realistic limit (for example 3 for a hero, 12 for a product list). A section can have at most 50 blocks.
 4. Always include at least one `presets` entry so merchants can add the section.
 5. Include `"tag": "section"` and a `"class"` to make CSS targeting predictable.
 6. If the section should only appear in certain places, add `enabled_on` or `disabled_on` with `templates` or `groups`.
@@ -199,6 +199,6 @@ Edit `templates/index.json`:
 ## Do not
 
 - Do not output raw customer data without `escape`. Any `settings.text`, `block.settings.*`, or metafield that includes user content must be escaped.
-- Do not use inline `<script>` that executes logic. Put scripts in `assets/` and reference them from `layout/theme.liquid` or a `javascript` schema entry.
+- Do not use inline `<script>` that executes logic. Put scripts in `assets/` and reference them from `layout/theme.liquid` or use the section's [`{% javascript %}` tag](https://shopify.dev/docs/storefronts/themes/best-practices/javascript-and-stylesheet-tags).
 - Do not omit the `presets` array. Without it, merchants cannot add the section in the editor.
 - Do not write the section to a folder other than `sections/`.
