@@ -1,0 +1,9 @@
+query Orders {
+  orders(first: 10) {
+    nodes {
+      customer { id email }
+      events(first: 1) { nodes { ... on CommentEvent { embed { ... on Customer { phone } } } } }
+    }
+  }
+  currentBulkOperation { id }
+}

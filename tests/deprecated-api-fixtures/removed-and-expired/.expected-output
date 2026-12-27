@@ -1,0 +1,8 @@
+exit 1
+| API version 2025-10 | Not supported.
+| API version 2025-07 | Not supported.
+| API version 2026-01 | Support ends on 2027-01-16.
+| `inventorySetScheduledChanges` | Removed in 2026-07.
+| `productVariantUpdate` | Not in the `2026-10` Admin API.
+Could not read these queries: `client.js:18`.
+!API version 2027-01 is out

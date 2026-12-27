@@ -34,6 +34,7 @@ This is a **Claude Code plugin** for macOS and Windows. To try it for one sessio
 | Review a theme before a release | `/shopify-devkit:theme-audit` | A read-only list of performance, escaping, and form-accessibility risks |
 | Add checkout behavior | `/shopify-devkit:checkout-ui-ext` | A CLI-aligned extension workflow that respects checkout capabilities |
 | Build a discount or customization rule | `/shopify-devkit:shopify-function` | A current CLI-first path for Functions, type generation, and local builds |
+| Prepare an app for a new API version | `/shopify-devkit:find-deprecated-api` | Deprecated and removed Admin API calls, with the replacement and file for each |
 | Write a safe Admin GraphQL operation | `/shopify-devkit:admin-api-query` | A minimal, paginated query or mutation with scopes and user errors |
 
 ## The experience
@@ -59,20 +60,20 @@ The plugin also detects a Shopify app or theme when a Claude Code session starts
 
 A GitHub ZIP can be loaded directly for a session; no unzip step is needed.
 
-1. On the repository’s **Releases** page, download the `shopify-devkit-1.0.3.zip` asset. If you use GitHub’s **Code → Download ZIP** instead, use the downloaded archive name in the commands below.
+1. On the repository’s **Releases** page, download the `shopify-devkit-1.1.0.zip` asset. If you use GitHub’s **Code → Download ZIP** instead, use the downloaded archive name in the commands below.
 2. Open Terminal on macOS or PowerShell on Windows.
 3. Start Claude Code with the ZIP.
 
 macOS:
 
 ```bash
-claude --plugin-dir "$HOME/Downloads/shopify-devkit-1.0.3.zip"
+claude --plugin-dir "$HOME/Downloads/shopify-devkit-1.1.0.zip"
 ```
 
 Windows PowerShell:
 
 ```powershell
-claude --plugin-dir "$HOME\Downloads\shopify-devkit-1.0.3.zip"
+claude --plugin-dir "$HOME\Downloads\shopify-devkit-1.1.0.zip"
 ```
 
 For a local checkout instead of a ZIP:
@@ -99,6 +100,28 @@ Use /shopify-devkit:shopify-function to create a volume discount in Rust.
 Use /shopify-devkit:admin-api-query to list recently updated products with variants.
 ```
 
+### Find deprecated Admin API calls
+
+Run this in an app folder:
+
+```text
+/shopify-devkit:find-deprecated-api ./
+```
+
+It follows each GraphQL query through the types in Shopify's published schema, so it can tell `ProductVariant.image`, which is deprecated, from `LineItem.image`, which is not. Part of a real report on a test app:
+
+| Call | What to do | Where |
+| --- | --- | --- |
+| `productUpdate(input:)` | Use `product` instead. | `update.js:5` |
+| `Product.featuredImage` | Use `featuredMedia` instead. | `update.js:18` |
+| `Customer.email` | Use `defaultEmailAddress.emailAddress` instead. | `orders.graphql:4` |
+
+It covers GraphQL in JavaScript, TypeScript, Ruby, Python, PHP, and `.graphql` files, and never connects to a store. You can also run it without Claude, for example in CI. It exits with code 1 when a call or API version no longer works:
+
+```bash
+node scripts/find-deprecated-api.js /path/to/app
+```
+
 For checkout UI extensions and Shopify Functions, the plugin starts from the **installed Shopify CLI generator** instead of freezing old templates. This matters because Shopify targets, packages, and function APIs change over time. It keeps the generated project aligned with your local CLI and asks before writing or building.
 
 ## Built-in guardrails
@@ -111,7 +134,7 @@ For checkout UI extensions and Shopify Functions, the plugin starts from the **i
 
 ## What was verified
 
-Version 1.0.3 was checked against the Shopify documentation and the published Admin API schema for `2026-10` in December 2026. Its hook and advice tests run on every pull request.
+Version 1.1.0 was checked against the Shopify documentation and the published Admin API schema for `2026-10` in December 2026. Its hook and advice tests run on every pull request.
 
 Version 1.0.2 was validated with Claude Code 2.1.206 and Docker Desktop using a clean Node 20 container. The container ran the session-start and post-tool hook cases, JavaScript syntax checks, and manifest field checks. The Docker output shown above is from that run.
 
@@ -120,7 +143,7 @@ The verification is intentionally local and lightweight. It does not authenticat
 ## Requirements
 
 - Claude Code 2.0 or newer.
-- Node.js for the optional local hooks. Without Node, the skills and commands still work; only the context reminders are skipped.
+- Node.js 18 or newer for the optional local hooks and `/shopify-devkit:find-deprecated-api`. Without Node, the other skills and commands still work.
 - Shopify CLI 3.85 or later, with Node.js 22.12 or later, for scaffolding, local development, builds, and deployment.
 - For current Rust Functions: Rust with `wasm32-unknown-unknown` (`rustup target add wasm32-unknown-unknown`).
 

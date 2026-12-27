@@ -130,6 +130,31 @@ for (const test of postToolCases) {
 }
 
 const ROOT = path.join(__dirname, "..");
+const FINDER = path.join(ROOT, "scripts", "find-deprecated-api.js");
+const API_FIXTURES = path.join(__dirname, "deprecated-api-fixtures");
+
+// The first expected line is the exit code. A line that starts with "!" must not appear.
+for (const name of fs.readdirSync(API_FIXTURES)) {
+  const dir = path.join(API_FIXTURES, name);
+  const argsFile = path.join(dir, ".args");
+  const extra = fs.existsSync(argsFile) ? fs.readFileSync(argsFile, "utf8").trim().split(/\s+/) : ["--today", "2026-12-27"];
+  const [exit, ...lines] = fs.readFileSync(path.join(dir, ".expected-output"), "utf8").trim().split("\n");
+  const result = spawnSync(process.execPath, [FINDER, path.join(dir, "app"), ...extra], { encoding: "utf8" });
+  const output = result.stdout + result.stderr;
+  const problems = [
+    ...(exit === `exit ${result.status}` ? [] : [`expected ${exit}, got exit ${result.status}`]),
+    ...lines.filter(l => !l.startsWith("!") && !output.includes(l)).map(l => `missing "${l}"`),
+    ...lines.filter(l => l.startsWith("!") && output.includes(l.slice(1))).map(l => `should not contain "${l.slice(1)}"`)
+  ];
+  if (problems.length === 0) {
+    console.log(`PASS find-deprecated-api ${name}`);
+    pass++;
+  } else {
+    console.log(`FAIL find-deprecated-api ${name}: ${problems.join("; ")}\n${output}`);
+    fail++;
+  }
+}
+
 const read = rel => fs.readFileSync(path.join(ROOT, rel), "utf8");
 const filesIn = dir => fs.readdirSync(path.join(ROOT, dir), { withFileTypes: true }).flatMap(e =>
   e.isDirectory() ? filesIn(path.join(dir, e.name)) : [path.join(dir, e.name)]);
@@ -147,13 +172,15 @@ function check(name, problems) {
 
 const versions = new Set(shipped.flatMap(f =>
   [...read(f).matchAll(/(?:api_version = "|admin\/api\/|scaffold, use `|examples use Shopify `)(\d{4}-\d{2})/g)].map(m => m[1])));
-check("examples use one API version", versions.size === 1 ? [] : [`found ${[...versions].join(", ") || "none"}`]);
+const { latest } = require("../scripts/admin-api-data.json");
+check("examples use one API version", versions.size === 1 && versions.has(latest)
+  ? [] : [`expected only ${latest}, found ${[...versions].join(", ") || "none"}`]);
 
 const retired = [
   [/^import[\s\S]*?@shopify\/ui-extensions-react/m, "import @shopify/ui-extensions"],
   [/target = "purchase\.[a-z-]+\.run"/, "use a cart.* Function target"],
   [/\bdiscountNode\b|discountApplicationStrategy/, "use the Discount API input and operations"],
-  [/productUpdate\(input:/, "use productUpdate(product:)"],
+  [/productUpdate\(input: ?[{$]/, "use productUpdate(product:)"],
   [/^\s*(?:featuredImage|currentBulkOperation)\b/m, "the field is deprecated"],
   [/@shopify\/cli @shopify\/theme/, "@shopify/theme is part of the CLI"],
   [/draft-first/, "shopify app deploy releases to users"]

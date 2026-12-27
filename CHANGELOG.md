@@ -4,6 +4,12 @@ All notable changes to this plugin are documented here.
 
 The format is based on Keep a Changelog, and this plugin uses semantic versioning.
 
+## [1.1.0] - 2026-12-27
+
+### Added
+
+- `/shopify-devkit:find-deprecated-api` finds deprecated and removed Admin API calls, unsupported API versions, and REST Admin API use in an app, and names the replacement for each. It reads files only.
+
 ## [1.0.3] - 2026-12-27
 
 ### Fixed

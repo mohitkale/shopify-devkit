@@ -1,0 +1,6 @@
+exit 0
+**0 to fix now, 0 to replace, 1 to plan.**
+| Direct REST request | The REST Admin API is legacy. Use the GraphQL Admin API. [Docs](https://shopify.dev/docs/api/admin-rest) | `rest.js:2` |
+Has queries for the Storefront, Customer Account, or Function APIs, so check by hand: `routes.jsx`, `run.graphql`.
+API version 2027-01 is out, and this check does not cover it.
+!featuredImage
