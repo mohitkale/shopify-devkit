@@ -1,0 +1,43 @@
+<section class="cart" aria-labelledby="CartHeading">
+  <h1 id="CartHeading">{{ 'cart.title' | t | default: 'Your cart' }}</h1>
+
+  {% if cart.item_count == 0 %}
+    <p>{{ 'cart.empty' | t | default: 'Your cart is empty.' }}</p>
+  {% else %}
+    {% form 'cart', cart, id: 'CartForm' %}
+      <ul class="cart__items">
+        {% for line_item in cart.items %}
+          <li class="cart__item">
+            <a href="{{ line_item.url }}">{{ line_item.product.title | escape }}</a>
+            <span>{{ line_item.final_price | money }}</span>
+            <label for="Qty-{{ line_item.key }}">Quantity</label>
+            <input
+              id="Qty-{{ line_item.key }}"
+              name="updates[{{ line_item.key }}]"
+              type="number"
+              min="0"
+              value="{{ line_item.quantity }}"
+              aria-label="Quantity for {{ line_item.product.title | escape }}"
+            >
+          </li>
+        {% endfor %}
+      </ul>
+      <p class="cart__total">{{ 'cart.subtotal' | t | default: 'Subtotal' }}: {{ cart.total_price | money }}</p>
+      <button type="submit" name="checkout" aria-label="Checkout">
+        {{ 'cart.checkout' | t | default: 'Checkout' }}
+      </button>
+    {% endform %}
+  {% endif %}
+</section>
+
+{% schema %}
+{
+  "name": "Cart page",
+  "tag": "section",
+  "class": "main-cart",
+  "settings": [],
+  "presets": [
+    { "name": "Cart page" }
+  ]
+}
+{% endschema %}

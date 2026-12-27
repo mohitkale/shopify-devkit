@@ -1,5 +1,5 @@
 ---
-description: Run the full Shopify theme and app audit pass in one command. Chains doctor and theme-audit, plus checks app config if `shopify.app.toml` is present. Use before deploying a theme update or publishing an app version.
+description: Run the full Shopify theme and app audit pass in one command. Chains doctor and shopify-theme-audit, plus checks app config if `shopify.app.toml` is present. Use before deploying a theme update or publishing an app version.
 argument-hint: "[theme-or-app-dir]"
 allowed-tools: Bash(shopify version *) Bash(node --version *) Bash(npm --version *) Bash(rustc --version *) Bash(cargo --version *) Bash(rustup target list *) Read Glob Grep
 ---
@@ -28,9 +28,9 @@ Check for:
 - `shopify.theme.toml` OR (`sections/` + `snippets/` + `templates/`) -> theme
 - `extensions/` directory with `shopify.extension.toml` entries -> function or checkout extensions
 
-### Step 3: Theme audit (from `theme-audit`), if theme
+### Step 3: Theme audit (from `shopify-theme-audit`), if theme
 
-Same as `/shopify-devkit:theme-audit ./`. Report render-blocking Liquid, missing `asset_url`, unescaped output, oversized images, excessive sections, missing form accessibility.
+Same as `/shopify-devkit:shopify-theme-audit ./`. Report render-blocking Liquid, missing `asset_url`, unescaped output, oversized images, excessive sections, missing form accessibility.
 
 ### Step 4: App extension audit, if extensions present
 
@@ -38,7 +38,7 @@ For each `extensions/<handle>/`:
 
 - Confirm `shopify.extension.toml` has a pinned `api_version` (not `"latest"`) that Shopify [still supports](https://shopify.dev/docs/api/usage/versioning).
 - Flag deprecated targets such as `purchase.product-discount.run`, and checkout extensions that import `@shopify/ui-extensions-react`.
-- For function extensions, read the file named by `input_query` and check that every field is used. The query may be at most 3000 bytes, with a cost of at most 30. Reference `reference/function-api-limits.md` if needed.
+- For function extensions, read the file named by `input_query` and check that every field is used. The query may be at most 3000 bytes, with a cost of at most 30. Read `${CLAUDE_PLUGIN_ROOT}/skills/shopify-function/references/function-api-limits.md` if needed.
 - For checkout UI extensions, confirm that each target in `shopify.extension.toml` is in the [current target list](https://shopify.dev/docs/api/checkout-ui-extensions/latest/targets).
 
 ## Output format
@@ -84,7 +84,7 @@ Suggested next steps
 
 Reference
 ---------
-For Function runtime rules and API limits, see `reference/function-api-limits.md`.
+For Function runtime rules and API limits, see the `shopify-function` skill.
 ```
 
 ## Do not

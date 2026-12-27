@@ -1,0 +1,21 @@
+:root {
+  --color-background: #ffffff;
+  --color-text: #121212;
+  --color-accent: #0a6cff;
+}
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  color: var(--color-text);
+  background: var(--color-background);
+}
+.skip-link {
+  position: absolute;
+  left: -10000px;
+}
+.skip-link:focus {
+  left: 8px;
+  top: 8px;
+  background: var(--color-background);
+  padding: 8px 12px;
+}

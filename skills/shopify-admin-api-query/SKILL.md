@@ -1,7 +1,6 @@
 ---
-name: admin-api-query
+name: shopify-admin-api-query
 description: Generate an idiomatic Shopify Admin API GraphQL query or mutation with cursor pagination, fragments, and the correct permissions. Use when the user asks to query the Admin API, list products or orders, build a GraphQL query for Shopify, or write a mutation to update shop data.
-argument-hint: "[operation description]"
 allowed-tools: Read Write Grep Glob
 ---
 
@@ -11,7 +10,7 @@ Produce an Admin API GraphQL operation that follows Shopify's style: typed varia
 
 ## Inputs
 
-`$ARGUMENTS` is a plain-English description of the operation. Example: `list the first 50 products with their variants` or `update a product's status to draft`.
+You need a plain description of the operation, for example "list the first 50 products with their variants" or "change a product's status to draft".
 
 ## Workflow
 

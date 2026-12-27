@@ -54,9 +54,9 @@ cargo:            1.88.0 (optional)
 wasm32-unknown-unknown: installed (optional, needed for current Rust Functions templates)
 
 Next steps: environment looks healthy. Try:
-- /shopify-devkit:theme-init <handle>
+- /shopify-devkit:shopify-theme-init <handle>
 - /shopify-devkit:shopify-function product-discount rust
-- /shopify-devkit:theme-audit ./
+- /shopify-devkit:shopify-theme-audit ./
 ```
 
 If something is missing, print the exact error line and a one-line fix hint.

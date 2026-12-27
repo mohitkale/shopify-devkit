@@ -1,0 +1,29 @@
+{
+  "accessibility": {
+    "skip_to_content": "Skip to content",
+    "main_navigation": "Main navigation"
+  },
+  "general": {
+    "search": {
+      "placeholder": "Search"
+    }
+  },
+  "products": {
+    "quantity": "Quantity",
+    "add_to_cart": "Add to cart"
+  },
+  "collections": {
+    "empty": "No products in this collection yet."
+  },
+  "cart": {
+    "title": "Your cart",
+    "empty": "Your cart is empty.",
+    "subtotal": "Subtotal",
+    "checkout": "Checkout"
+  },
+  "404": {
+    "title": "Page not found",
+    "body": "The page you were looking for does not exist.",
+    "back": "Back to home"
+  }
+}

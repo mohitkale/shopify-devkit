@@ -1,7 +1,6 @@
 ---
 name: liquid-section
 description: Generate a Liquid section for a Shopify Online Store 2.0 theme with a settings schema, blocks, and presets that appear in the theme editor. Use when the user asks to create a new section, add a hero or featured collection, build a custom section, or scaffold a Liquid section file.
-argument-hint: "[section-name]"
 allowed-tools: Read Write Edit Glob
 ---
 
@@ -11,12 +10,12 @@ Create a Liquid section file under `sections/` that includes HTML, a `{% schema 
 
 ## Inputs
 
-`$ARGUMENTS` is an optional section handle (for example `featured-collection`). If empty, ask the user for the handle and purpose.
+You need a section handle (for example `featured-collection`) and its purpose. Ask the user for whatever is missing.
 
 ## Workflow
 
 1. Ask the user: "What is the purpose of this section? (for example: hero banner, featured product, image with text, newsletter signup)". Do not skip this step. The purpose drives the settings schema.
-2. Confirm the theme root. Look for `config/settings_schema.json` with Glob. If not found, ask the user to point to the theme root.
+2. Confirm the theme root. Look for `config/settings_schema.json`. If not found, ask the user to point to the theme root.
 3. Confirm the section handle. It must be kebab-case. Examples: `hero-banner`, `featured-collection`, `image-with-text`.
 4. Write the file to `sections/<handle>.liquid`. Announce the write before creating the file.
 5. If the section is meant for a JSON template, tell the user which `templates/*.json` file to add it to and show the exact JSON snippet.

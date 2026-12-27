@@ -1,0 +1,21 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "shopify-devkit",
+  "version": "1.2.0",
+  "description": "Scaffold Shopify Online Store 2.0 themes, generate Liquid sections, scaffold Shopify Functions and checkout extensions, and audit themes for performance and security.",
+  "author": {
+    "name": "Shopify DevKit contributors"
+  },
+  "homepage": "https://github.com/mohitkale/shopify-devkit",
+  "repository": "https://github.com/mohitkale/shopify-devkit.git",
+  "license": "MIT",
+  "keywords": [
+    "shopify",
+    "liquid",
+    "theme",
+    "online-store-2",
+    "functions",
+    "checkout-ui",
+    "hydrogen"
+  ]
+}

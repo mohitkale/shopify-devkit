@@ -18,11 +18,11 @@ if (has("shopify.app.toml")) {
 }
 
 if (has("shopify.theme.toml")) {
-  findings.push("- Shopify theme config detected. Use `/shopify-devkit:liquid-section <name>` to add a section or `/shopify-devkit:theme-audit ./` to scan for issues.");
+  findings.push("- Shopify theme config detected. Use `/shopify-devkit:liquid-section <name>` to add a section or `/shopify-devkit:shopify-theme-audit ./` to scan for issues.");
 }
 
 if (isDir("sections") && isDir("snippets") && isDir("templates")) {
-  findings.push("- Online Store 2.0 theme layout detected (sections, snippets, templates). Use `/shopify-devkit:theme-audit ./` for a performance and security review.");
+  findings.push("- Online Store 2.0 theme layout detected (sections, snippets, templates). Use `/shopify-devkit:shopify-theme-audit ./` for a performance and security review.");
 }
 
 if (isDir("extensions")) {
