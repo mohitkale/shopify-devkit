@@ -6,6 +6,7 @@ const path = require("path");
 const HOOK = path.join(__dirname, "..", "hooks", "session-start.js");
 const POST_TOOL_HOOK = path.join(__dirname, "..", "hooks", "post-tool-use.js");
 const FIXTURES = path.join(__dirname, "fixtures");
+const skills = require("./skills.js");
 
 const names = fs.readdirSync(FIXTURES).filter(n =>
   fs.statSync(path.join(FIXTURES, n)).isDirectory()
@@ -130,7 +131,8 @@ for (const test of postToolCases) {
 }
 
 const ROOT = path.join(__dirname, "..");
-const FINDER = path.join(ROOT, "scripts", "find-deprecated-api.js");
+// Runs from a copy of the skill folder alone, as it would in another agent.
+const FINDER = path.join(skills.copyAlone("find-deprecated-shopify-api"), "scripts", "find-deprecated-api.js");
 const API_FIXTURES = path.join(__dirname, "deprecated-api-fixtures");
 
 // The first expected line is the exit code. A line that starts with "!" must not appear.
@@ -158,7 +160,7 @@ for (const name of fs.readdirSync(API_FIXTURES)) {
 const read = rel => fs.readFileSync(path.join(ROOT, rel), "utf8");
 const filesIn = dir => fs.readdirSync(path.join(ROOT, dir), { withFileTypes: true }).flatMap(e =>
   e.isDirectory() ? filesIn(path.join(dir, e.name)) : [path.join(dir, e.name)]);
-const shipped = ["README.md", ...["agents", "commands", "hooks", "reference", "skills"].flatMap(filesIn)];
+const shipped = ["README.md", ...["agents", "commands", "hooks", "skills"].flatMap(filesIn)].filter(f => !f.endsWith("admin-api-data.json"));
 
 function check(name, problems) {
   if (problems.length === 0) {
@@ -172,7 +174,7 @@ function check(name, problems) {
 
 const versions = new Set(shipped.flatMap(f =>
   [...read(f).matchAll(/(?:api_version = "|admin\/api\/|scaffold, use `|examples use Shopify `)(\d{4}-\d{2})/g)].map(m => m[1])));
-const { latest } = require("../scripts/admin-api-data.json");
+const { latest } = require("../skills/find-deprecated-shopify-api/scripts/admin-api-data.json");
 check("examples use one API version", versions.size === 1 && versions.has(latest)
   ? [] : [`expected only ${latest}, found ${[...versions].join(", ") || "none"}`]);
 
@@ -187,6 +189,19 @@ const retired = [
 ];
 check("examples avoid retired Shopify APIs", shipped.flatMap(f =>
   retired.filter(([pattern]) => pattern.test(read(f))).map(([, fix]) => `${f}: ${fix}`)));
+
+const starter = "skills/shopify-theme-init/assets/starter-theme";
+const layout = read("skills/shopify-theme-init/SKILL.md").split("## Required folder layout")[1].split("```")[1];
+const listed = [...layout.matchAll(/^    (\S+)$/gm)].map(m => m[1]).sort();
+const present = filesIn(starter);
+check("starter theme matches its file list and has valid JSON", [
+  ...(listed.join() === present.map(f => path.basename(f)).sort().join() ? [] : ["the files differ from the list in SKILL.md"]),
+  ...present.filter(f => f.endsWith(".json")).flatMap(f => {
+    try { JSON.parse(read(f)); return []; } catch { return [`${f} is not valid JSON`]; }
+  })
+]);
+
+for (const [name, problems] of skills.checks({ plugin: "shopify-devkit", subject: /shopify|liquid|checkout-ui/ })) check(name, problems);
 
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail > 0 ? 1 : 0);

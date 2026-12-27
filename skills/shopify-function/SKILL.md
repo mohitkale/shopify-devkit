@@ -1,7 +1,6 @@
 ---
 name: shopify-function
 description: Scaffold a Shopify Function (product discount, cart transform, delivery customization, or payment customization) in Rust or JavaScript. Generates shopify.extension.toml, the input GraphQL query, and the run entry point. Use when the user asks to create a Shopify Function, a product discount function, a cart transform, a delivery customization, or a payment customization.
-argument-hint: "[type] [language]"
 allowed-tools: Read Write Edit Glob Bash(shopify app generate extension *) Bash(shopify app function typegen *) Bash(shopify app build *)
 ---
 
@@ -11,7 +10,7 @@ Create a Shopify Function extension from the installed Shopify CLI template, the
 
 ## Inputs
 
-`$ARGUMENTS` takes an optional type and language: `<type> <language>`.
+The user may name a type and a language.
 
 - Types: `product-discount`, `cart-transform`, `delivery-customization`, `payment-customization`.
 - Languages: `rust` or `javascript`.
@@ -242,7 +241,7 @@ shopify app build
 
 ## Reference
 
-When debugging a function that was rejected, throttled, or truncated in production, consult `reference/function-api-limits.md` in the plugin root. It documents the current package and build guidance plus input/output, sandbox, and schema considerations. Read on-demand only when a function misbehaves.
+When debugging a function that was rejected, throttled, or truncated in production, read `references/function-api-limits.md` in this skill's folder. It documents the current package and build guidance plus input/output, sandbox, and schema considerations. Read it only when a function misbehaves.
 
 ## Do not
 

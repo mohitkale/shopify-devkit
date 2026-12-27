@@ -1,8 +1,7 @@
 ---
-name: find-deprecated-api
+name: find-deprecated-shopify-api
 description: Find deprecated, removed, and legacy Shopify Admin API calls in an app and suggest the replacement for each. Use this when the user wants to upgrade the Admin API version, asks what a new API version will break, gets a deprecated API alert from Shopify, or wants to move from the REST Admin API to GraphQL. Reads code only and never connects to a store.
-argument-hint: "[path to app folder]"
-allowed-tools: Bash(node "${CLAUDE_PLUGIN_ROOT}/scripts/find-deprecated-api.js" *) Read Glob Grep
+allowed-tools: Read Glob Grep
 ---
 
 # Find deprecated Admin API calls
@@ -11,14 +10,14 @@ Show which Admin API calls in the user's app need to change, and what to use ins
 
 ## Inputs
 
-`$ARGUMENTS` is the app folder. If it is empty, use the current folder when it has a `shopify.app.toml` file or a `package.json` or `Gemfile` that names a Shopify package. Otherwise ask.
+You need the app folder. If the user did not name one, use the current folder when it has a `shopify.app.toml` file or a `package.json` or `Gemfile` that names a Shopify package. Otherwise ask.
 
 ## Workflow
 
-1. Run the script:
+1. Run the script. The script is in this skill's folder. Replace `<skill-folder>` with the full path of the folder that holds this file, and run it from the user's project so that relative paths still work:
 
 ```bash
-node "${CLAUDE_PLUGIN_ROOT}/scripts/find-deprecated-api.js" <app-folder>
+node "<skill-folder>/scripts/find-deprecated-api.js" <app-folder>
 ```
 
 2. Show the report. Do not leave out rows.

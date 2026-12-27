@@ -8,6 +8,7 @@
 const fs = require("fs");
 const path = require("path");
 
+const OUTPUT = path.join(__dirname, "..", "skills", "find-deprecated-shopify-api", "scripts", "admin-api-data.json");
 const ENDPOINT = "https://shopify.dev/admin-graphql-direct-proxy";
 const QUERY = `{ __schema { types { name kind fields(includeDeprecated: true) {
   name isDeprecated deprecationReason type { ...T }
@@ -109,7 +110,7 @@ async function main() {
       : JSON.stringify(value);
     return `${JSON.stringify(key)}:${body}`;
   });
-  fs.writeFileSync(path.join(__dirname, "admin-api-data.json"), `{\n${lines.join(",\n")}\n}\n`);
+  fs.writeFileSync(OUTPUT, `{\n${lines.join(",\n")}\n}\n`);
   console.log(`Wrote data for ${data.latest}: ${Object.values(deprecated).reduce((n, f) => n + Object.keys(f).length, 0)} deprecated fields`);
 }
 

@@ -66,7 +66,7 @@ Install URL:  <url>
 
 Next:
 - Open the preview URL in a browser logged into the dev store.
-- `/shopify-devkit:theme-audit ./` can be run in parallel for Liquid and accessibility issues.
+- `/shopify-devkit:shopify-theme-audit ./` can be run in parallel for Liquid and accessibility issues.
 - Press Ctrl+C in the dev terminal to stop.
 ```
 

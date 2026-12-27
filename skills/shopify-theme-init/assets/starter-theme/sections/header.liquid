@@ -1,0 +1,38 @@
+<header class="site-header" role="banner">
+  <a class="site-header__logo" href="{{ routes.root_url }}">
+    {% if section.settings.logo %}
+      {{ section.settings.logo | image_url: width: 400 | image_tag: alt: shop.name, loading: 'eager', widths: '200,400' }}
+    {% else %}
+      <span>{{ shop.name }}</span>
+    {% endif %}
+  </a>
+  <nav class="site-header__nav" aria-label="{{ 'accessibility.main_navigation' | t }}">
+    <ul>
+      {% for link in section.settings.menu.links %}
+        <li><a href="{{ link.url }}">{{ link.title | escape }}</a></li>
+      {% endfor %}
+    </ul>
+  </nav>
+</header>
+
+{% schema %}
+{
+  "name": "Header",
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "logo",
+      "label": "Logo"
+    },
+    {
+      "type": "link_list",
+      "id": "menu",
+      "label": "Main menu",
+      "default": "main-menu"
+    }
+  ],
+  "enabled_on": {
+    "groups": ["header"]
+  }
+}
+{% endschema %}

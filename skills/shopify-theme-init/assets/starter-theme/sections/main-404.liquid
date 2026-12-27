@@ -1,0 +1,17 @@
+<section class="not-found" aria-labelledby="NotFoundHeading">
+  <h1 id="NotFoundHeading">{{ '404.title' | t | default: 'Page not found' }}</h1>
+  <p>{{ '404.body' | t | default: "The page you were looking for does not exist." }}</p>
+  <a href="{{ routes.root_url }}">{{ '404.back' | t | default: 'Back to home' }}</a>
+</section>
+
+{% schema %}
+{
+  "name": "404 page",
+  "tag": "section",
+  "class": "main-404",
+  "settings": [],
+  "presets": [
+    { "name": "404 page" }
+  ]
+}
+{% endschema %}

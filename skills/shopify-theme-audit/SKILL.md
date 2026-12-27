@@ -1,7 +1,6 @@
 ---
-name: theme-audit
+name: shopify-theme-audit
 description: Audit a Shopify theme for render-blocking Liquid, missing asset_url filters, direct output of user data without escape, oversized image uploads, excessive section count, and missing accessibility attributes on forms. Use when the user asks to audit a theme, review a theme for performance or security, find Liquid issues, or check a theme before deploying.
-argument-hint: "[theme-path]"
 allowed-tools: Read Grep Glob
 ---
 
@@ -11,12 +10,12 @@ Scan a theme directory and report performance, security, and accessibility issue
 
 ## Inputs
 
-`$ARGUMENTS` is an optional theme path. Default to the current working directory if the user runs the audit from inside a theme repo.
+The user may name a theme path. Default to the current working directory if the user runs the audit from inside a theme repo.
 
 ## Detection steps
 
-1. Confirm the path contains a theme. Use Glob for `config/settings_schema.json`. If missing, ask the user for the correct path.
-2. Run the six checks below. Each check uses Grep with a specific pattern. Collect file paths and line numbers.
+1. Confirm the path contains a theme. Look for `config/settings_schema.json`. If missing, ask the user for the correct path.
+2. Run the six checks below. Each check searches for a specific pattern. Collect file paths and line numbers.
 3. Produce the report in the format described at the bottom.
 
 ## Check 1: render-blocking Liquid
@@ -27,7 +26,7 @@ Patterns that block page render:
 - Inline scripts inside sections that block parsing.
 - `content_for_header` placed after page content.
 
-Two-pass approach. The default ripgrep build used by Grep does not support lookahead, so match broadly then filter.
+Two-pass approach. Many search tools do not support lookahead, so match broadly then filter.
 
 1. Find every external script tag in `layout/*.liquid`:
    - pattern: `<script\b[^>]*src=`
@@ -44,7 +43,7 @@ Report entries in this check must include the exact script tag and recommend `de
 
 Any reference to a file in `/assets/` must pass through `asset_url`, `stylesheet_tag`, `script_tag`, `image_url`, `img_url`, or `file_url`. Hardcoded paths bypass the CDN and break staging.
 
-Patterns (run with Grep, glob `**/*.liquid`):
+Patterns (search in `**/*.liquid`):
 
 - `['"]/assets/[^'"]+['"]`  matches quoted hardcoded asset paths.
 - `src=['"]/cdn/shop/`  matches direct CDN URLs that should use a filter instead.
@@ -60,7 +59,7 @@ High-risk variables:
 - `customer.*`, `order.note`, `line_item.properties[*]`, `cart.note`, `product.metafields.*`.
 - `block.settings.text`, `section.settings.text` if the field is a `text` or `textarea` (a `richtext` field is sanitized by Shopify).
 
-Pattern (run with Grep, glob `**/*.liquid`):
+Pattern (search in `**/*.liquid`):
 
 - `\{\{\s*(customer|order|cart\.note|line_item\.properties)`
 
@@ -78,7 +77,7 @@ Also audit `{{ block.settings.<key> }}` and `{{ section.settings.<key> }}`. For 
 
 Look for image filters called without a size or with a width over 3000. `image_url` [needs a `width` or a `height`](https://shopify.dev/docs/api/liquid/filters/image_url) and returns an error without one. Shopify serves up to 5760 pixels, but most storefronts only need 2000.
 
-Patterns (run with Grep, glob `**/*.liquid`):
+Patterns (search in `**/*.liquid`):
 
 - `\|\s*image_url\b`  find every `image_url` call; then filter matches where the same filter chain contains neither `width:` nor `height:`.
 - `\|\s*image_url:\s*width:\s*([3-9][0-9]{3}|[0-9]{5,})`  matches widths of 3000 or larger.
@@ -102,7 +101,7 @@ Every `<form>` block in a theme must include:
 
 Two-pass approach. Default ripgrep does not support lookahead, so match broadly then inspect each match.
 
-1. Patterns (run with Grep, glob `**/*.liquid`):
+1. Patterns (search in `**/*.liquid`):
    - `<form\b`  find every form element.
    - `<input\b[^>]*type=['"](text|email|tel|password|search)['"]`  find text-like inputs.
    - `<button\b[^>]*type=['"]submit['"]`  find submit buttons.

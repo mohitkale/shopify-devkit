@@ -17,10 +17,10 @@ process.stdin.on("end", () => {
       notes.push("`shopify app deploy` creates an app version and releases it to users right away, unless `--no-release` was used. Check the Versions page in the Dev Dashboard before declaring success.");
     }
     if (/\bshopify\s+theme\s+push\b/.test(cmd)) {
-      notes.push("Theme pushed. Before making it live, preview in Online Store admin. Run `/shopify-devkit:theme-audit ./` locally on the next iteration for performance and security regressions.");
+      notes.push("Theme pushed. Before making it live, preview in Online Store admin. Run `/shopify-devkit:shopify-theme-audit ./` locally on the next iteration for performance and security regressions.");
     }
     if (/\bshopify\s+theme\s+dev\b/.test(cmd)) {
-      notes.push("Theme dev server started. `/shopify-devkit:theme-audit ./` can be run in parallel to surface Liquid or accessibility issues while you iterate.");
+      notes.push("Theme dev server started. `/shopify-devkit:shopify-theme-audit ./` can be run in parallel to surface Liquid or accessibility issues while you iterate.");
     }
     if (/\bcargo\s+build\b/.test(cmd) && /wasm32-unknown-unknown/.test(cmd) && /error|failed/i.test(stderr + stdout)) {
       notes.push("Rust Wasm build failed. Confirm the current target is installed (`rustup target add wasm32-unknown-unknown`), keep the Shopify CLI-generated build block, and inspect the current `shopify_function` crate guidance. See `/shopify-devkit:doctor` for a quick environment check.");

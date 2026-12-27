@@ -1,0 +1,46 @@
+<section class="collection" aria-labelledby="CollectionHeading">
+  <h1 id="CollectionHeading" class="collection__title">{{ collection.title | escape }}</h1>
+
+  {% paginate collection.products by 24 %}
+    <ul class="collection__grid">
+      {% for product in collection.products %}
+        <li class="collection__item">
+          <a href="{{ product.url }}">
+            {% if product.featured_image %}
+              {{
+                product.featured_image
+                | image_url: width: 600
+                | image_tag:
+                    alt: product.title,
+                    loading: 'lazy',
+                    widths: '200, 400, 600'
+              }}
+            {% endif %}
+            <h2>{{ product.title | escape }}</h2>
+            <p>{{ product.price | money }}</p>
+          </a>
+        </li>
+      {% else %}
+        <li>{{ 'collections.empty' | t | default: 'No products in this collection yet.' }}</li>
+      {% endfor %}
+    </ul>
+
+    {% if paginate.pages > 1 %}
+      <nav class="pagination" aria-label="Pagination">
+        {{ paginate | default_pagination }}
+      </nav>
+    {% endif %}
+  {% endpaginate %}
+</section>
+
+{% schema %}
+{
+  "name": "Collection page",
+  "tag": "section",
+  "class": "main-collection",
+  "settings": [],
+  "presets": [
+    { "name": "Collection page" }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,13 @@
+<footer class="site-footer" role="contentinfo">
+  <p>&copy; {{ 'now' | date: '%Y' }} {{ shop.name | escape }}</p>
+</footer>
+
+{% schema %}
+{
+  "name": "Footer",
+  "settings": [],
+  "enabled_on": {
+    "groups": ["footer"]
+  }
+}
+{% endschema %}

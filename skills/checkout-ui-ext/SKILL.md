@@ -1,7 +1,6 @@
 ---
 name: checkout-ui-ext
 description: Scaffold a Shopify checkout UI extension with extension.toml and src/Checkout.jsx. Use when the user asks to create a checkout extension, add a banner or input to the checkout page, build an upsell widget for checkout, or scaffold a Shopify checkout UI extension.
-argument-hint: "[extension-name]"
 allowed-tools: Read Write Edit Glob
 ---
 
@@ -11,7 +10,7 @@ Create a Shopify checkout UI extension using Preact and Polaris web components f
 
 ## Inputs
 
-`$ARGUMENTS` is an optional extension handle in kebab-case (for example `upsell-banner`). If empty, ask the user for the handle and purpose.
+You need an extension handle in kebab-case (for example `upsell-banner`) and its purpose. Ask the user for whatever is missing.
 
 ## Workflow
 

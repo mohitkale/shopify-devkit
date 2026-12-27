@@ -1,0 +1,20 @@
+<div class="section-main-index" role="region">
+  {% for block in section.blocks %}
+    {% render block %}
+  {% endfor %}
+</div>
+
+{% schema %}
+{
+  "name": "Home page",
+  "tag": "section",
+  "class": "main-index",
+  "blocks": [
+    { "type": "@app" },
+    { "type": "@theme" }
+  ],
+  "presets": [
+    { "name": "Home page" }
+  ]
+}
+{% endschema %}

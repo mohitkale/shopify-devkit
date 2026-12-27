@@ -1,0 +1,18 @@
+<article class="page" aria-labelledby="PageHeading">
+  <h1 id="PageHeading">{{ page.title | escape }}</h1>
+  <div class="page__content rte">
+    {{ page.content }}
+  </div>
+</article>
+
+{% schema %}
+{
+  "name": "Page",
+  "tag": "section",
+  "class": "main-page",
+  "settings": [],
+  "presets": [
+    { "name": "Page" }
+  ]
+}
+{% endschema %}
