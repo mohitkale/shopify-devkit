@@ -30,7 +30,7 @@ Create a Shopify Function extension from the installed Shopify CLI template, the
 ## shopify.extension.toml (shared)
 
 ```toml
-api_version = "2026-07"
+api_version = "2026-10"
 
 [[extensions]]
 name = "Volume discount"
@@ -38,9 +38,9 @@ handle = "volume-discount"
 type = "function"
 
   [[extensions.targeting]]
-  target = "purchase.product-discount.run"
-  input_query = "src/run.graphql"
-  export = "run"
+  target = "cart.lines.discounts.generate.run"
+  input_query = "src/cart_lines_discounts_generate_run.graphql"
+  export = "cart_lines_discounts_generate_run"
 
   [extensions.build]
   command = "cargo build --target=wasm32-unknown-unknown --release"
@@ -54,21 +54,19 @@ type = "function"
 
 Replace the `target` line per function type:
 
-- Product discount: `purchase.product-discount.run`
+- Product or order discount: `cart.lines.discounts.generate.run`
+- Shipping discount: `cart.delivery-options.discounts.generate.run`
 - Cart transform: `cart.transform.run`
-- Delivery customization: `purchase.delivery-customization.run`
-- Payment customization: `purchase.payment-customization.run`
+- Delivery customization: `cart.delivery-options.transform.run`
+- Payment customization: `cart.payment-methods.transform.run`
 
-For JavaScript, replace the build block with:
+The separate Product, Order, and Shipping Discount APIs (`purchase.product-discount.run` and similar) are [deprecated and merged into the Discount API](https://shopify.dev/docs/api/functions/latest/discount#migrate-from-deprecated-discount-function-apis). If an existing function uses them, tell the user and offer to migrate it.
 
-```toml
-  [extensions.build]
-  command = "npm run build"
-  path = "dist/function.wasm"
-  watch = ["src/**/*.js"]
-```
+For JavaScript, remove the `[extensions.build]` block, because Shopify CLI builds any function that has `src/index.js`. Write the `export` value in kebab-case, for example `cart-lines-discounts-generate-run`.
 
-## Input query: `src/run.graphql`
+## Input query
+
+Each target has its own query file, named by the generator. An input query has a [maximum cost of 30 and a maximum size of 3000 bytes](https://shopify.dev/docs/api/functions/latest#input-query-limits).
 
 Product discount:
 
@@ -89,9 +87,10 @@ query RunInput {
       }
     }
   }
-  discountNode {
-    metafield(namespace: "volume_discount", key: "config") {
-      value
+  discount {
+    discountClasses
+    metafield(namespace: "$app", key: "function-configuration") {
+      jsonValue
     }
   }
 }
@@ -126,15 +125,15 @@ query RunInput {
   cart {
     deliveryGroups {
       id
+      deliveryAddress {
+        countryCode
+        provinceCode
+        zip
+      }
       deliveryOptions {
         handle
         title
       }
-    }
-    deliveryAddress {
-      countryCode
-      provinceCode
-      zip
     }
   }
 }
@@ -151,89 +150,76 @@ query RunInput {
         currencyCode
       }
     }
-    paymentMethods {
-      id
-      name
-    }
+  }
+  paymentMethods {
+    id
+    name
   }
 }
 ```
 
 ## Rust implementation contract
 
-Use the Rust source and `Cargo.toml` emitted by the current Shopify CLI. Do not replace it with the retired `generate_types!` / `shopify_function_target` API. Current templates use the `shopify_function` 1.x-or-later type-generation and entrypoint macros. If the generated source targets an older crate or the app is being migrated, stop and use Shopify's current migration guide before changing logic.
+Use the Rust source and `Cargo.toml` emitted by the current Shopify CLI. Do not replace it with the retired `generate_types!` / `shopify_function_target` API. Current templates use version 2 or later of the `shopify_function` crate, which [needs Shopify CLI 3.85 or later](https://shopify.dev/docs/apps/build/functions/programming-languages/rust-for-functions). If the generated source targets an older crate or the app is being migrated, stop and use Shopify's current migration guide before changing logic.
 
 For a current Rust template, the function module is built with `cargo build --target=wasm32-unknown-unknown --release`; `cargo-wasi` and the `wasm32-wasi` target are retired for current Rust toolchains. The Shopify CLI optimizes the Wasm module during app builds.
 
-## Example JavaScript entry: `src/run.js`
+## Example JavaScript target: `src/cart_lines_discounts_generate_run.js`
 
 ```javascript
-import { DiscountApplicationStrategy } from "../generated/api";
+import { DiscountClass, ProductDiscountSelectionStrategy } from "../generated/api";
 
-const NO_DISCOUNT = {
-  discounts: [],
-  discountApplicationStrategy: DiscountApplicationStrategy.First,
-};
+const NO_DISCOUNT = { operations: [] };
 
-export function run(input) {
-  const configValue = input.discountNode?.metafield?.value ?? "{}";
-  let config;
-  try {
-    config = JSON.parse(configValue);
-  } catch {
-    config = {};
-  }
+export function cartLinesDiscountsGenerateRun(input) {
+  if (!input.discount.discountClasses.includes(DiscountClass.Product)) return NO_DISCOUNT;
+
+  const config = input.discount.metafield?.jsonValue ?? {};
   const minQuantity = Number.isFinite(config.minQuantity) ? config.minQuantity : 3;
   const percentage = Number.isFinite(config.percentage) ? config.percentage : 10;
 
   const targets = input.cart.lines
     .filter((line) => line.quantity >= minQuantity)
     .filter((line) => line.merchandise.__typename === "ProductVariant")
-    .map((line) => ({
-      productVariant: {
-        id: line.merchandise.id,
-      },
-    }));
+    .map((line) => ({ cartLine: { id: line.id } }));
 
   if (targets.length === 0) return NO_DISCOUNT;
 
   return {
-    discounts: [
+    operations: [
       {
-        message: `${percentage}% volume discount`,
-        targets,
-        value: { percentage: { value: percentage } },
+        productDiscountsAdd: {
+          candidates: [
+            {
+              message: `${percentage}% volume discount`,
+              targets,
+              value: { percentage: { value: percentage } },
+            },
+          ],
+          selectionStrategy: ProductDiscountSelectionStrategy.First,
+        },
       },
     ],
-    discountApplicationStrategy: DiscountApplicationStrategy.First,
   };
 }
 ```
 
-## package.json for JavaScript
+`src/index.js` must export every target function:
 
-```json
-{
-  "name": "volume-discount",
-  "version": "0.1.0",
-  "private": true,
-  "license": "UNLICENSED",
-  "type": "module",
-  "main": "src/run.js",
-  "scripts": {
-    "shopify": "npm exec -- shopify",
-    "typegen": "npm exec -- shopify app function typegen",
-    "build": "npm exec -- shopify-function-javy-build src/run.js -o dist/function.wasm",
-    "preview": "npm exec -- shopify app function run"
-  },
-  "devDependencies": {
-    "@shopify/shopify_function": "1.0.1",
-    "javy-cli": "0.1.2"
-  }
-}
+```javascript
+export * from "./cart_lines_discounts_generate_run";
 ```
 
-The build is a two-step process managed by the Shopify CLI. When you run `shopify app build` at the app root, the CLI invokes javy for each JavaScript function and writes `dist/function.wasm`. The local `build` script above is only for running the compile step outside the CLI. Keep the `shopify` script so you can call any Shopify CLI subcommand through the function's own package.
+Shopify recommends Rust for production. JavaScript functions reach the instruction limit sooner, especially with large carts.
+
+## package.json for JavaScript
+
+Keep the `package.json` that the CLI generates. Check two things in an older project:
+
+- `@shopify/shopify_function` is [version 2.0.0 or higher](https://shopify.dev/docs/apps/build/functions/programming-languages/javascript-for-functions).
+- It has a `codegen` section. Without one, type generation cannot find its configuration.
+
+Do not add `javy-cli`. That package is deprecated, and Shopify CLI runs Javy itself.
 
 ## Build and deploy commands
 
@@ -250,8 +236,9 @@ For every language, from the app root:
 ```bash
 shopify app function typegen
 shopify app build
-shopify app deploy
 ```
+
+`shopify app deploy` [creates a version and releases it to users](https://shopify.dev/docs/api/shopify-cli/app/app-deploy) at once. Suggest it only after the user has tested on a development store. To create the version without releasing it, use `shopify app deploy --no-release`.
 
 ## Reference
 
@@ -260,6 +247,7 @@ When debugging a function that was rejected, throttled, or truncated in producti
 ## Do not
 
 - Do not use `api_version = "latest"`. Pin a specific API version.
-- Do not put business logic in the input query. Fetch only the fields the function needs. Shopify enforces a 128 KB output limit and logs every over-limit call.
-- Do not call external HTTP endpoints from a function. Functions run in a sandbox with no network access.
+- Do not put business logic in the input query. Fetch only the fields the function needs. For carts with up to 200 lines, Shopify limits the input to 128 kB and the output to 40 kB.
+- Do not call external HTTP endpoints from a function. Network access is [limited to custom apps on Enterprise stores](https://shopify.dev/docs/api/functions/latest#fetch-target-limited-access). Use metafields instead.
+- Do not use random numbers or the current time. Shopify does not allow them in functions.
 - Do not commit `generated/` directories or `target/` builds.

@@ -15,7 +15,7 @@ Run a fixed diagnostic of the local Shopify and related toolchains.
 shopify version 2>&1
 ```
 
-If missing, report and suggest `npm install -g @shopify/cli @shopify/theme`. The plugin's theme and app skills scaffold files but need the CLI to build and deploy.
+If missing, report and suggest `npm install -g @shopify/cli@latest`. Do not add `@shopify/theme`: it is deprecated, and the CLI includes it. Warn if the version is older than 3.85, which current Function templates need. The plugin's theme and app skills scaffold files but need the CLI to build and deploy.
 
 2. Node and npm (required for checkout UI extensions and JavaScript functions):
 
@@ -24,7 +24,7 @@ node --version 2>&1
 npm --version 2>&1
 ```
 
-Report the versions. Require Node 20.12 or later for the JavaScript function and checkout UI extension workflows.
+Report the versions. Require [Node 22.12 or later](https://shopify.dev/docs/api/shopify-cli#requirements), which Shopify CLI itself needs.
 
 3. Rust and cargo (only needed for Rust Shopify Functions):
 
@@ -46,11 +46,11 @@ If Rust is installed but `wasm32-unknown-unknown` is not listed, tell the user: 
 ```
 Shopify environment
 -------------------
-Shopify CLI:      3.63.1
-Node:             v20.14.0
-npm:              10.8.1
-Rust:             1.76.0 (optional)
-cargo:            1.76.0 (optional)
+Shopify CLI:      5.2.9
+Node:             v22.14.0
+npm:              10.9.2
+Rust:             1.88.0 (optional)
+cargo:            1.88.0 (optional)
 wasm32-unknown-unknown: installed (optional, needed for current Rust Functions templates)
 
 Next steps: environment looks healthy. Try:

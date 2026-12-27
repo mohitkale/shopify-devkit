@@ -7,7 +7,7 @@ allowed-tools: Read Write Grep Glob
 
 # Generate a Shopify Admin API GraphQL query or mutation
 
-Produce an Admin API GraphQL operation that follows Shopify's style: typed variables, cursor-based pagination with `pageInfo`, reusable fragments, and the minimum required set of fields. The operation targets the pinned API version configured by the app; for a new scaffold, use `2026-07`.
+Produce an Admin API GraphQL operation that follows Shopify's style: typed variables, cursor-based pagination with `pageInfo`, reusable fragments, and the minimum required set of fields. The operation targets the pinned API version configured by the app; for a new scaffold, use `2026-10`.
 
 ## Inputs
 
@@ -19,7 +19,7 @@ Produce an Admin API GraphQL operation that follows Shopify's style: typed varia
 2. Identify the entity and the fields the user actually needs. Ask if the description is ambiguous.
 3. Pick the correct scope permissions. Print them at the top of the output as a comment. Do not omit this step, because operations fail without the right scopes.
 4. Write the operation to a file if the user asks. Default to `graphql/<operation-name>.graphql` relative to the current directory. Announce the write first.
-5. Print a usage example with `curl` against the app's pinned Admin API path. Use `/admin/api/2026-07/graphql.json` only when scaffolding a new app that has not selected a version.
+5. Print a usage example with `curl` against the app's pinned Admin API path. Use `/admin/api/2026-10/graphql.json` only when scaffolding a new app that has not selected a version.
 
 ## Style rules
 
@@ -68,9 +68,13 @@ fragment ProductSummary on Product {
   productType
   totalInventory
   updatedAt
-  featuredImage {
-    url(transform: { maxWidth: 600 })
-    altText
+  featuredMedia {
+    preview {
+      image {
+        url(transform: { maxWidth: 600 })
+        altText
+      }
+    }
   }
 }
 
@@ -105,8 +109,8 @@ Required access scope: `write_products`.
 ```graphql
 # scope: write_products
 
-mutation UpdateProductStatus($id: ID!, $status: ProductStatus!) {
-  productUpdate(input: { id: $id, status: $status }) {
+mutation UpdateProductStatus($product: ProductUpdateInput!) {
+  productUpdate(product: $product) {
     product {
       id
       handle
@@ -125,8 +129,10 @@ Variables:
 
 ```json
 {
-  "id": "gid://shopify/Product/1234567890",
-  "status": "DRAFT"
+  "product": {
+    "id": "gid://shopify/Product/1234567890",
+    "status": "DRAFT"
+  }
 }
 ```
 
@@ -134,10 +140,10 @@ Variables:
 
 Use a bulk operation when the result set is over a few thousand records. Bulk operations run on Shopify's side and return a downloadable JSONL file.
 
-Required access scope: `read_orders` for the example below.
+Required access scopes: `read_orders`, `read_customers`, and `read_products` for the example below. Names, addresses, phone numbers, and email addresses are also [protected customer data](https://shopify.dev/docs/apps/launch/protected-customer-data), which the app must request access to. Leave the email out if the export does not need it.
 
 ```graphql
-# scope: read_orders
+# scopes: read_orders, read_customers, read_products
 
 mutation StartOrderExport {
   bulkOperationRunQuery(
@@ -150,7 +156,7 @@ mutation StartOrderExport {
               name
               createdAt
               totalPriceSet { shopMoney { amount currencyCode } }
-              customer { id email }
+              customer { id defaultEmailAddress { emailAddress } }
               lineItems {
                 edges {
                   node {
@@ -180,11 +186,11 @@ mutation StartOrderExport {
 }
 ```
 
-Poll with:
+Poll with the `id` that the mutation returned:
 
 ```graphql
-query PollBulkOperation {
-  currentBulkOperation {
+query PollBulkOperation($id: ID!) {
+  bulkOperation(id: $id) {
     id
     status
     errorCode
@@ -199,7 +205,7 @@ query PollBulkOperation {
 ## Usage with curl
 
 ```bash
-curl -s -X POST "https://$SHOP_DOMAIN/admin/api/2026-07/graphql.json" \
+curl -s -X POST "https://$SHOP_DOMAIN/admin/api/2026-10/graphql.json" \
   -H "X-Shopify-Access-Token: $SHOPIFY_ADMIN_TOKEN" \
   -H "Content-Type: application/json" \
   -d @- <<'JSON'
@@ -216,13 +222,16 @@ Never print the value of `$SHOPIFY_ADMIN_TOKEN` into the conversation.
 
 The Admin API charges a "cost" per operation. Every response includes an `extensions.cost` block.
 
-1. Queries that return connections cost `2 + (first * child_cost)`. Keep `first` under 50 unless the result needs more.
-2. The rate limit is 1000 cost points per 60 seconds for standard plans. Check `extensions.cost.throttleStatus.currentlyAvailable` and sleep when it drops below 100.
-3. Bulk operations do not count against the rate limit. Prefer them for exports over 1000 rows.
+1. Shopify calculates the cost from the fields and the `first` or `last` values. Do not estimate it by hand: read `extensions.cost.requestedQueryCost` from a real response.
+2. One query may not cost more than 1,000 points on any plan. Lower `first` on nested connections if it does.
+3. Each app and store pair has a bucket that refills all the time. On the Standard plan it [holds 2,000 points and refills 100 points per second](https://shopify.dev/docs/apps/build/apis/graphql-admin/rate-limits); higher plans get more. Read `extensions.cost.throttleStatus` instead of hardcoding these numbers.
+4. When a request is throttled, wait at least one second before trying again.
+5. The query inside a bulk operation does not count against the rate limit, but starting and polling it does. Prefer bulk operations for exports over 1000 rows.
 
 ## Do not
 
 - Do not request `nodes` and `edges` together on the same connection. Pick one.
 - Do not embed shop-scoped IDs directly in the query. Pass them as variables.
 - Do not skip `userErrors` on any mutation. A mutation can return `product: null` with validation errors that are only visible in `userErrors`.
-- Do not use deprecated fields. Check the Admin API change log for the target version before recommending a field.
+- Do not use deprecated fields. Check the field in the [Admin API reference](https://shopify.dev/docs/api/admin-graphql/latest) for the target version before recommending it.
+- Do not use the REST Admin API for new work. It is a [legacy API](https://shopify.dev/docs/api/admin-rest), and new public apps must use GraphQL.

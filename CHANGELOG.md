@@ -4,6 +4,22 @@ All notable changes to this plugin are documented here.
 
 The format is based on Keep a Changelog, and this plugin uses semantic versioning.
 
+## [1.0.3] - 2026-12-27
+
+### Fixed
+
+- The deploy reminder said that `shopify app deploy` only creates a draft. It releases to users right away unless you add `--no-release`.
+- Function examples used the deprecated Product Discount API and read `deliveryAddress` and `paymentMethods` from the wrong place. They now use the Discount API and current targets.
+- The checkout extension example used the retired React package. It now uses Preact and web components, and no longer asks for Storefront API access it does not need.
+- Admin API examples no longer use the deprecated `productUpdate(input:)`, `featuredImage`, `customer.email`, and `currentBulkOperation`.
+- Admin API rate limits, Function limits, and the Shopify CLI's Node.js requirement now match the documentation.
+- `/shopify-devkit:dev` no longer suggests a `--port` flag, which `shopify app dev` does not have.
+- The full audit example no longer suggests escaping `product.description`, which would show HTML tags to customers.
+
+### Changed
+
+- New examples use API version `2026-10`.
+
 ## [1.0.2] - 2026-07-28
 
 ### Changed

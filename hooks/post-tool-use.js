@@ -11,10 +11,10 @@ process.stdin.on("end", () => {
     const notes = [];
 
     if (/\bshopify\s+app\s+build\b/.test(cmd)) {
-      notes.push("After `shopify app build`: inspect `dist/function.wasm` size. Shopify enforces a 128 KB input and output limit on function responses; the wasm itself can be larger, but keep bundles under 256 KB for cold-start reasons.");
+      notes.push("After `shopify app build`: check the size of each function's Wasm file. Shopify rejects files over 256 KiB. At run time, input is limited to 128 kB and output to 40 kB for carts with up to 200 lines.");
     }
     if (/\bshopify\s+app\s+deploy\b/.test(cmd)) {
-      notes.push("App deploy kicked off. Deploys are draft-first; version is created but not live until the user publishes it from the Partner Dashboard. Confirm in the dashboard before declaring success.");
+      notes.push("`shopify app deploy` creates an app version and releases it to users right away, unless `--no-release` was used. Check the Versions page in the Dev Dashboard before declaring success.");
     }
     if (/\bshopify\s+theme\s+push\b/.test(cmd)) {
       notes.push("Theme pushed. Before making it live, preview in Online Store admin. Run `/shopify-devkit:theme-audit ./` locally on the next iteration for performance and security regressions.");

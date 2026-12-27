@@ -73,7 +73,7 @@ const postToolCases = [
   {
     name: "post-tool build",
     input: { tool_name: "Bash", tool_input: { command: "shopify app build" }, tool_response: {} },
-    expected: "inspect `dist/function.wasm` size",
+    expected: "Shopify rejects files over 256 KiB",
   },
   {
     name: "post-tool failed Rust Wasm build",
@@ -128,6 +128,38 @@ for (const test of postToolCases) {
     fail++;
   }
 }
+
+const ROOT = path.join(__dirname, "..");
+const read = rel => fs.readFileSync(path.join(ROOT, rel), "utf8");
+const filesIn = dir => fs.readdirSync(path.join(ROOT, dir), { withFileTypes: true }).flatMap(e =>
+  e.isDirectory() ? filesIn(path.join(dir, e.name)) : [path.join(dir, e.name)]);
+const shipped = ["README.md", ...["agents", "commands", "hooks", "reference", "skills"].flatMap(filesIn)];
+
+function check(name, problems) {
+  if (problems.length === 0) {
+    console.log(`PASS advice ${name}`);
+    pass++;
+  } else {
+    console.log(`FAIL advice ${name}: ${problems.join("; ")}`);
+    fail++;
+  }
+}
+
+const versions = new Set(shipped.flatMap(f =>
+  [...read(f).matchAll(/(?:api_version = "|admin\/api\/|scaffold, use `|examples use Shopify `)(\d{4}-\d{2})/g)].map(m => m[1])));
+check("examples use one API version", versions.size === 1 ? [] : [`found ${[...versions].join(", ") || "none"}`]);
+
+const retired = [
+  [/^import[\s\S]*?@shopify\/ui-extensions-react/m, "import @shopify/ui-extensions"],
+  [/target = "purchase\.[a-z-]+\.run"/, "use a cart.* Function target"],
+  [/\bdiscountNode\b|discountApplicationStrategy/, "use the Discount API input and operations"],
+  [/productUpdate\(input:/, "use productUpdate(product:)"],
+  [/^\s*(?:featuredImage|currentBulkOperation)\b/m, "the field is deprecated"],
+  [/@shopify\/cli @shopify\/theme/, "@shopify/theme is part of the CLI"],
+  [/draft-first/, "shopify app deploy releases to users"]
+];
+check("examples avoid retired Shopify APIs", shipped.flatMap(f =>
+  retired.filter(([pattern]) => pattern.test(read(f))).map(([, fix]) => `${f}: ${fix}`)));
 
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail > 0 ? 1 : 0);

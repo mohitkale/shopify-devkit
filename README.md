@@ -6,13 +6,20 @@ It does not connect to your store, deploy code, or read secrets on its own. It h
 
 ## Install
 
-Start Claude Code in any project and run:
+In a terminal:
+
+```bash
+claude plugin marketplace add mohitkale/shopify-devkit
+claude plugin install shopify-devkit@shopify-devkit-marketplace
+```
+
+Then open a theme or app folder in Claude Code and try a read-only check:
 
 ```text
-/plugin marketplace add mohitkale/shopify-devkit
-/plugin install shopify-devkit@shopify-devkit-marketplace
-/reload-plugins
+/shopify-devkit:theme-audit ./
 ```
+
+You can also install from inside Claude Code with `/plugin marketplace add mohitkale/shopify-devkit`, `/plugin install shopify-devkit@shopify-devkit-marketplace`, and `/reload-plugins`.
 
 This is a **Claude Code plugin** for macOS and Windows. To try it for one session without installing, see [Load from a GitHub ZIP](#load-from-a-github-zip).
 
@@ -52,20 +59,20 @@ The plugin also detects a Shopify app or theme when a Claude Code session starts
 
 A GitHub ZIP can be loaded directly for a session; no unzip step is needed.
 
-1. On the repository’s **Releases** page, download the `shopify-devkit-1.0.2.zip` asset. If you use GitHub’s **Code → Download ZIP** instead, use the downloaded archive name in the commands below.
+1. On the repository’s **Releases** page, download the `shopify-devkit-1.0.3.zip` asset. If you use GitHub’s **Code → Download ZIP** instead, use the downloaded archive name in the commands below.
 2. Open Terminal on macOS or PowerShell on Windows.
 3. Start Claude Code with the ZIP.
 
 macOS:
 
 ```bash
-claude --plugin-dir "$HOME/Downloads/shopify-devkit-1.0.2.zip"
+claude --plugin-dir "$HOME/Downloads/shopify-devkit-1.0.3.zip"
 ```
 
 Windows PowerShell:
 
 ```powershell
-claude --plugin-dir "$HOME\Downloads\shopify-devkit-1.0.2.zip"
+claude --plugin-dir "$HOME\Downloads\shopify-devkit-1.0.3.zip"
 ```
 
 For a local checkout instead of a ZIP:
@@ -100,9 +107,11 @@ For checkout UI extensions and Shopify Functions, the plugin starts from the **i
 - Destructive, overwrite, deploy, and publish actions require explicit direction.
 - The plugin does not print Shopify tokens or `.env` values.
 - Checkout capabilities are opt-in and called out before use.
-- Function and extension API versions are pinned. New examples use Shopify `2026-07`; existing apps retain their own generated version until deliberately upgraded.
+- Function and extension API versions are pinned. New examples use Shopify `2026-10`; existing apps retain their own generated version until deliberately upgraded.
 
 ## What was verified
+
+Version 1.0.3 was checked against the Shopify documentation and the published Admin API schema for `2026-10` in December 2026. Its hook and advice tests run on every pull request.
 
 Version 1.0.2 was validated with Claude Code 2.1.206 and Docker Desktop using a clean Node 20 container. The container ran the session-start and post-tool hook cases, JavaScript syntax checks, and manifest field checks. The Docker output shown above is from that run.
 
@@ -112,7 +121,7 @@ The verification is intentionally local and lightweight. It does not authenticat
 
 - Claude Code 2.0 or newer.
 - Node.js for the optional local hooks. Without Node, the skills and commands still work; only the context reminders are skipped.
-- Shopify CLI for scaffolding, local development, builds, and deployment.
+- Shopify CLI 3.85 or later, with Node.js 22.12 or later, for scaffolding, local development, builds, and deployment.
 - For current Rust Functions: Rust with `wasm32-unknown-unknown` (`rustup target add wasm32-unknown-unknown`).
 
 ## Privacy and support

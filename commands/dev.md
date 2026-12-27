@@ -1,6 +1,6 @@
 ---
-description: Start the Shopify app dev server with automatic port-conflict recovery and a reminder about tunnel URLs. Runs `shopify app dev` and watches for common first-run failures (port in use, unlinked app, missing CLI).
-argument-hint: "[--port <n>]"
+description: Start the Shopify app dev server, with help for port conflicts and slow tunnels. Runs `shopify app dev` and watches for common first-run failures (port in use, unlinked app, missing CLI).
+argument-hint: "[--store <domain>]"
 allowed-tools: Bash(shopify app dev *) Bash(shopify app info *) Bash(shopify version *) Bash(netstat *) Bash(lsof *) Read
 ---
 
@@ -10,7 +10,7 @@ Run `shopify app dev`, handle the common first-run failures, and surface the pre
 
 ## Inputs
 
-`$ARGUMENTS` can include `--port <n>` to override the default port (9292 for apps, 9293 for theme).
+`$ARGUMENTS` can include any [`shopify app dev` flag](https://shopify.dev/docs/api/shopify-cli/app/app-dev), such as `--store <domain>`. There is no `--port` flag. Use `--localhost-port` together with `--use-localhost`, or `--theme-app-extension-port` for theme app extensions.
 
 ## Pre-flight
 
@@ -20,7 +20,7 @@ Run `shopify app dev`, handle the common first-run failures, and surface the pre
 shopify version 2>&1
 ```
 
-If missing, stop and suggest `npm install -g @shopify/cli @shopify/theme`. Do not proceed.
+If missing, stop and suggest `npm install -g @shopify/cli@latest`. Do not proceed.
 
 2. Confirm the cwd is a Shopify app root. Read `shopify.app.toml`:
 
@@ -38,17 +38,17 @@ shopify app info 2>&1 | head -20
 shopify app dev
 ```
 
-If the user passed `--port <n>`, add that flag.
+Add the flags the user passed.
 
 ## Watch for common failures
 
-- **Port already in use**: CLI prints `Error: Port 9292 is already in use`. The fix is either to stop whatever is on that port or pass `--port 9294`. On Linux or macOS, show what is holding the port:
+- **Port already in use**: the CLI names the port in its error. The fix is to stop whatever is on that port or choose another one with the flags above. On Linux or macOS, show what is holding the port:
   ```bash
-  lsof -i :9292 2>&1
+  lsof -i :<port> 2>&1
   ```
   On Windows:
   ```bash
-  netstat -ano | findstr :9292
+  netstat -ano | findstr :<port>
   ```
 
 - **App not linked to a Partner org**: CLI prints `No apps found for the current account`. Suggest `shopify auth logout` then re-run.
