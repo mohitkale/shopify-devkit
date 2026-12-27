@@ -1,0 +1,13 @@
+exit 0
+**0 to fix now, 9 to replace, 0 to plan.**
+| `productUpdate(input:)` | Use `product` instead. [Docs](https://shopify.dev/docs/api/admin-graphql/latest/mutations/productUpdate) | `update.js:5` |
+| `Product.featuredImage` | Use `featuredMedia` instead. [Docs](https://shopify.dev/docs/api/admin-graphql/latest/objects/Product) | `update.js:18` |
+| `ProductVariant.image` |
+| `Customer.email` | Use `defaultEmailAddress.emailAddress` instead.
+| `Customer.phone` |
+| `currentBulkOperation` | Use `bulkOperations` with status filter instead.
+| `pubSubWebhookSubscriptionCreate` | Use `webhookSubscriptionCreate` instead.
+| `productByHandle` | Use `productByIdentifier` instead.
+| `Product.totalVariants` |
+`export.js:6`
+!Could not read

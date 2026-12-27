@@ -1,0 +1,10 @@
+# featuredImage in a comment is ignored
+query Products($after: String, $filter: String = "status:active") {
+  products(first: 20, after: $after, query: $filter) {
+    nodes {
+      id
+      featuredMedia { preview { image { url } } }
+    }
+    pageInfo { hasNextPage endCursor }
+  }
+}

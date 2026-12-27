@@ -11,7 +11,7 @@
       "name": "shopify-devkit",
       "source": "./",
       "description": "Claude Code workflows for Shopify themes, Liquid, Functions, Checkout UI extensions, and Admin GraphQL.",
-      "version": "1.0.3",
+      "version": "1.1.0",
       "category": "development",
       "tags": ["shopify", "liquid", "theme", "functions", "checkout-ui"]
     }
